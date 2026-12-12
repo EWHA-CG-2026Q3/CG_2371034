@@ -43,7 +43,7 @@ public class StoneLantern : MonoBehaviour
         int[] triangles = new int[(partCount - 1) * sides * 12 + sides * 48];
 
         int vi = 0;   
-        int ti = 0;   /
+        int ti = 0;   
         float y0 = 0;
 
         for (int p = 0; p < partCount; p++)

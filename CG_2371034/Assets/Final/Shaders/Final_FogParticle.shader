@@ -1,13 +1,12 @@
 Shader "CG/Final_FogParticle"
 {
-    // 안개 파티클: 노이즈로 연기 덩어리를 그리고, 초롱 근처는 초롱 빛으로 물듦
+    // 안개 파티클: 노이즈로 흘러가는 연기 덩어리를 그림
     Properties
     {
         _FogColor ("Fog Color", Color) = (0.28, 0.33, 0.4, 1)
         _Density ("Density", Range(0, 2)) = 0.6
         _NoiseScale ("Noise Scale", Range(0.1, 5)) = 1
         _FlowSpeed ("Flow Speed", Range(0, 2)) = 0.3
-        // 초롱 관련 값은 Lantern_SetPosition 스크립트가 넣어 줌
     }
     SubShader
     {
@@ -29,9 +28,6 @@ Shader "CG/Final_FogParticle"
             float _Density;
             float _NoiseScale;
             float _FlowSpeed;
-            float4 _LanternPos;
-            float4 _LanternColor;
-            float _LanternRange;
 
             struct Attributes
             {
@@ -93,13 +89,7 @@ Shader "CG/Final_FogParticle"
 
                 float alpha = circle * n * input.color.a * _Density;
 
-                // 초롱에서 가까울수록 초롱 빛이 더해짐
-                float dl = distance(_LanternPos.xyz, input.positionWS);
-                float atten = saturate(1 - dl / max(_LanternRange, 0.01));
-                atten = atten * atten;
-
-                float3 color = _FogColor.rgb * input.color.rgb
-                             + _LanternColor.rgb * atten;
+                float3 color = _FogColor.rgb * input.color.rgb;
                 return float4(color, saturate(alpha));
             }
             ENDHLSL

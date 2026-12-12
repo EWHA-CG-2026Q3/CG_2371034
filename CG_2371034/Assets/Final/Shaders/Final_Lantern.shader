@@ -1,6 +1,6 @@
 Shader "CG/Final_Lantern"
 {
-    // 초롱 종이: Half Lambert + 깜빡이는 불빛(Glow) + 림
+    // 초롱 종이: Half Lambert + 깜빡이는 불빛(Glow), 꺼짐/켜짐 색을 섞음
     Properties
     {
         _BaseColor ("Base Color", Color) = (0.95, 0.93, 0.55, 1)     // 켜졌을 때 종이 색
@@ -11,8 +11,6 @@ Shader "CG/Final_Lantern"
         _BlinkCount ("Blink Count", Range(1, 10)) = 5                 // 한 묶음 안의 깜빡임 횟수
         _FlickerMin ("Flicker Min", Range(0, 1)) = 0
         _FlickerSharp ("Flicker Sharp", Range(1, 10)) = 4             // 클수록 짧게 번쩍임
-        _RimPower ("Rim Power", Range(0.5, 8)) = 2
-        _LanternRange ("Lantern Range", Range(0.5, 20)) = 6           // 주변을 비추는 거리 
     }
     SubShader
     {
@@ -35,7 +33,6 @@ Shader "CG/Final_Lantern"
             float _BlinkCount;
             float _FlickerMin;
             float _FlickerSharp;
-            float _RimPower;
 
             struct Attributes
             {
@@ -64,7 +61,6 @@ Shader "CG/Final_Lantern"
                 float3 N = normalize(input.normalWS);
                 Light mainLight = GetMainLight();
                 float3 L = mainLight.direction;
-                float3 V = normalize(GetCameraPositionWS() - input.positionWS);
 
                 // Half Lambert
                 float diffuse = dot(N, L) * 0.5 + 0.5;
@@ -76,13 +72,9 @@ Shader "CG/Final_Lantern"
                 wave = pow(wave, _FlickerSharp);
                 float flicker = lerp(_FlickerMin, 1, wave);
 
-                // 림
-                float rim = pow(saturate(1 - dot(N, V)), _RimPower);
-
                 float3 offColor = _OffColor.rgb * (_Ambient + diffuse * mainLight.color);
                 float3 onColor = _BaseColor.rgb * (_Ambient + diffuse * mainLight.color)
-                               + _GlowColor.rgb
-                               + _GlowColor.rgb * rim;
+                               + _GlowColor.rgb;
 
                 // 깜빡임 값으로 꺼진 모습과 켜진 모습을 섞음
                 float3 color = lerp(offColor, onColor, flicker);
